@@ -12,5 +12,5 @@ public interface IUserService {
     Users update(Integer id,UserUpdateRequest user);
     void delete(Integer id);
     Users getById(Integer id);
-
+    List<Users> searchUsers(String username, String name, String role);
 }

@@ -10,7 +10,7 @@ import java.util.Date;
 @Getter
 @Table(name = "department")
 @Entity
-public class Department {
+public class Departments {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

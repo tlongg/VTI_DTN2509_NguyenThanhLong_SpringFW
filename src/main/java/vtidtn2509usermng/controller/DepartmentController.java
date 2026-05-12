@@ -4,8 +4,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vtidtn2509usermng.common.BaseResponse;
 import vtidtn2509usermng.dto.request.DepartmentCreateRequest;
-import vtidtn2509usermng.entity.Department;
+import vtidtn2509usermng.dto.request.DepartmentUpdateRequest;
+import vtidtn2509usermng.entity.Departments;
 import vtidtn2509usermng.service.impl.DepartmentServiceImpl;
 
 import java.util.List;
@@ -17,17 +19,29 @@ public class DepartmentController {
     private DepartmentServiceImpl departmentService;
 
     @GetMapping
-    public List<Department> getDepartment() {
-        return departmentService.getAll();
+    public ResponseEntity<BaseResponse<List<Departments>>> getDepartment() {
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), departmentService.getAll(), "Get All Departments successfully!"));
     }
 
     @GetMapping("/{id}")
-    public Department getDepartmentById(@PathVariable Integer id) {
-        return departmentService.getById(id);
+    public ResponseEntity<BaseResponse<Departments>> getDepartmentById(@PathVariable Integer id) {
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), departmentService.getById(id), "Get Department successfully!"));
     }
 
-    @PostMapping("/departments")
-    public ResponseEntity<Department> addDepartment(@RequestBody DepartmentCreateRequest department) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(departmentService.create(department));
+    @PostMapping
+    public ResponseEntity<BaseResponse<Departments>> addDepartment(@RequestBody DepartmentCreateRequest department) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(new BaseResponse<>(HttpStatus.CREATED.value(), departmentService.create(department), "Create Department successfully!"));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BaseResponse<Departments>> updateDepartment(@PathVariable Integer id, @RequestBody DepartmentUpdateRequest departmentUpdateRequest) {
+        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(HttpStatus.OK.value(), departmentService.update(id, departmentUpdateRequest),
+                "Update Department successfully!"));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<BaseResponse<Void>> deleteDepartment(@PathVariable Integer id) {
+        departmentService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

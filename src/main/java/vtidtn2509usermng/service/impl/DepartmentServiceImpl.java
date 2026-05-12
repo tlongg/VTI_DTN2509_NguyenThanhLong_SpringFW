@@ -4,7 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vtidtn2509usermng.dto.request.DepartmentCreateRequest;
 import vtidtn2509usermng.dto.request.DepartmentUpdateRequest;
-import vtidtn2509usermng.entity.Department;
+import vtidtn2509usermng.entity.Departments;
+import vtidtn2509usermng.execption.ApplicationErrors;
+import vtidtn2509usermng.execption.ApplicationException;
 import vtidtn2509usermng.repository.DepartmentRepository;
 import vtidtn2509usermng.service.IDepartmentService;
 
@@ -19,35 +21,35 @@ public class DepartmentServiceImpl implements IDepartmentService {
     private DepartmentRepository departmentRepository;
 
     @Override
-    public List<Department> getAll() {
+    public List<Departments> getAll() {
         return departmentRepository.findAll();
     }
 
     @Override
-    public Department getById(Integer id) {
-        Optional<Department> department = departmentRepository.findById(id);
+    public Departments getById(Integer id) {
+        Optional<Departments> department = departmentRepository.findById(id);
         if(department.isEmpty()){
-            throw new RuntimeException("Department not found");
+            throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
         }
         return department.get();
     }
 
     @Override
-    public Department create(DepartmentCreateRequest departmentCreateRequest) {
-        Department department = new Department();
+    public Departments create(DepartmentCreateRequest departmentCreateRequest) {
+        Departments department = new Departments();
         department.setName(departmentCreateRequest.getName());
         department.setCreatedDate(new Date());
         return departmentRepository.save(department);
     }
 
     @Override
-    public Department update(Integer id, DepartmentUpdateRequest departmentUpdateRequest) {
-        Optional<Department> existedDepartment = departmentRepository.findById(id);
+    public Departments update(Integer id, DepartmentUpdateRequest departmentUpdateRequest) {
+        Optional<Departments> existedDepartment = departmentRepository.findById(id);
         if(existedDepartment.isEmpty()){
-            throw new RuntimeException("Department not found");
+            throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
         }
 
-        Department department = existedDepartment.get();
+        Departments department = existedDepartment.get();
         department.setName(departmentUpdateRequest.getName());
         department.setCreatedDate(departmentUpdateRequest.getCreateDate());
         return departmentRepository.save(department);
@@ -55,9 +57,9 @@ public class DepartmentServiceImpl implements IDepartmentService {
 
     @Override
     public void delete(Integer id) {
-        Optional<Department> department = departmentRepository.findById(id);
+        Optional<Departments> department = departmentRepository.findById(id);
         if(department.isEmpty()){
-            throw new RuntimeException("Department not found");
+            throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
         }
         departmentRepository.deleteById(id);
     }

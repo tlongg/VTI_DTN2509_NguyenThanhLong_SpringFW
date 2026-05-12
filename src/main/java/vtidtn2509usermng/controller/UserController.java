@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vtidtn2509usermng.common.BaseResponse;
 import vtidtn2509usermng.dto.request.UserCreateRequest;
 import vtidtn2509usermng.dto.request.UserUpdateRequest;
 import vtidtn2509usermng.entity.Users;
@@ -18,36 +19,40 @@ public class UserController {
     @Autowired
     private UserServiceImpl userService;
 
-    // REST FULL: 1 NGUYEN TAC THIET KE API
-    // tao du lieu: post
-    // cap nhat du lieu: PUT
-    // xoa du lieu: delete
-    // lay du lieu: get
     @GetMapping
-    public List<Users> getaLL() {
-        return userService.getAll();
+    public ResponseEntity<BaseResponse<List<Users>>> getaLL() {
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), userService.getAll(), "Get All Users successfully!"));
     }
 
-    @PostMapping
-    public ResponseEntity<Users> createUser(@RequestBody @Valid UserCreateRequest user) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(user));
-    }
-
-    @PutMapping( "/{id}")
-    public ResponseEntity<Users> updateUser(@PathVariable Integer id, @RequestBody UserUpdateRequest userUpdateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.update(id, userUpdateRequest));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
-        userService.delete(id);
-        ResponseEntity.status(HttpStatus.NO_CONTENT);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/search")
+    public ResponseEntity<BaseResponse<List<Users>>> searchUsers(
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String role) {
+        return ResponseEntity.ok(
+                new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsers(username, name, role), "Search users successfully!"));
     }
 
     @GetMapping("/{id}")
-    public Users getById(@PathVariable Integer id) {
-        return userService.getById(id);
+    public ResponseEntity<BaseResponse<Users>> getById(@PathVariable Integer id) {
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(),userService.getById(id),  "Get User successfully!"));
     }
 
+    @PostMapping
+    public ResponseEntity<BaseResponse<Users>> createUser(@RequestBody @Valid UserCreateRequest user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(new BaseResponse<>(HttpStatus.CREATED.value(), userService.create(user),
+                "Create User successfully!"));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BaseResponse<Users>> updateUser(@PathVariable Integer id, @RequestBody UserUpdateRequest userUpdateRequest) {
+        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(HttpStatus.OK.value(), userService.update(id, userUpdateRequest),
+                "Update User successfully!"));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<BaseResponse<Void>> deleteUser(@PathVariable Integer id) {
+        userService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -3,4 +3,5 @@ spring:
     username: 'root'
     password: 'LrhW7277'
     url: 'jdbc:mysql://localhost:3306/vti_dtn2509_user_mng_spring'
-
+  jpa:
+    show-sql: true

@@ -1,12 +1,12 @@
 package vtidtn2509usermng.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import vtidtn2509usermng.dto.request.UserCreateRequest;
 import vtidtn2509usermng.dto.request.UserUpdateRequest;
-import vtidtn2509usermng.entity.Department;
+import vtidtn2509usermng.entity.Departments;
 import vtidtn2509usermng.entity.Users;
+import vtidtn2509usermng.execption.ApplicationErrors;
 import vtidtn2509usermng.repository.DepartmentRepository;
 import vtidtn2509usermng.repository.UserRepository;
 import vtidtn2509usermng.service.IUserService;
@@ -32,13 +32,13 @@ public class UserServiceImpl implements IUserService {
     public Users create(UserCreateRequest user) {
         Users existedUserByUserName = userRepository.findByUsername(user.getUsername());
         if(existedUserByUserName != null){
-            throw new RuntimeException("Username already exists");
+            throw ApplicationErrors.USER_USERNAME_EXISTS;
         }
 
         if (user.getDepartmentId() != null) {
-            Optional<Department> departmentOptional = departmentRepository.findById(user.getDepartmentId());
+            Optional<Departments> departmentOptional = departmentRepository.findById(user.getDepartmentId());
             if (departmentOptional.isEmpty()) {
-                throw new RuntimeException("Department not found");
+                throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
             }
         }
 
@@ -56,15 +56,15 @@ public class UserServiceImpl implements IUserService {
     @Override
     public Users update(Integer id, UserUpdateRequest userUpdateRequest) {
         if (userUpdateRequest.getDepartmentId() != null) {
-            Optional<Department> departmentOptional = departmentRepository.findById(userUpdateRequest.getDepartmentId());
+            Optional<Departments> departmentOptional = departmentRepository.findById(userUpdateRequest.getDepartmentId());
             if (departmentOptional.isEmpty()) {
-                throw new RuntimeException("Department not found");
+                throw ApplicationErrors.USERS_USER_NOT_FOUND;
             }
         }
 
         Optional<Users> existedUser = userRepository.findById(id);
         if(existedUser.isEmpty()){
-            throw new RuntimeException("User not found");
+            throw ApplicationErrors.USERS_USER_NOT_FOUND;
         }
 
         Users user = existedUser.get();
@@ -79,7 +79,7 @@ public class UserServiceImpl implements IUserService {
     public void delete(Integer id) {
         Optional<Users> user = userRepository.findById(id);
         if(user.isEmpty()){
-            throw new RuntimeException("User not found");
+            throw ApplicationErrors.USERS_USER_NOT_FOUND;
         }
         userRepository.deleteById(id);
     }
@@ -88,8 +88,16 @@ public class UserServiceImpl implements IUserService {
     public Users getById(Integer id) {
         Optional<Users> user = userRepository.findById(id);
         if(user.isEmpty()){
-            throw new RuntimeException("User not found");
+            throw ApplicationErrors.USERS_USER_NOT_FOUND;
         }
         return user.get();
+    }
+
+    @Override
+    public List<Users> searchUsers(String username, String name, String role) {
+        String u = (username != null && !username.isBlank()) ? username.trim() : null;
+        String n = (name != null && !name.isBlank()) ? name.trim() : null;
+        String r = (role != null && !role.isBlank()) ? role.trim() : null;
+        return userRepository.searchUsers(u, n, r);
     }
 }
