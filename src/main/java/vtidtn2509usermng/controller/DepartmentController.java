@@ -1,6 +1,7 @@
 package vtidtn2509usermng.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,6 +11,7 @@ import vtidtn2509usermng.dto.request.DepartmentUpdateRequest;
 import vtidtn2509usermng.entity.Departments;
 import vtidtn2509usermng.service.impl.DepartmentServiceImpl;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -21,6 +23,17 @@ public class DepartmentController {
     @GetMapping
     public ResponseEntity<BaseResponse<List<Departments>>> getDepartment() {
         return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), departmentService.getAll(), "Get All Departments successfully!"));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<BaseResponse<List<Departments>>> searchDepartments(
+            @RequestParam(required = false) String name,
+            @RequestParam(value = "created_from", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdFrom,
+            @RequestParam(value = "created_to", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdTo) {
+        List<Departments> data = departmentService.search(name, createdFrom, createdTo);
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), data, "Search departments successfully!"));
     }
 
     @GetMapping("/{id}")

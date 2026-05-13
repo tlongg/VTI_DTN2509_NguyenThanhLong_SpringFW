@@ -6,10 +6,11 @@ import vtidtn2509usermng.dto.request.DepartmentCreateRequest;
 import vtidtn2509usermng.dto.request.DepartmentUpdateRequest;
 import vtidtn2509usermng.entity.Departments;
 import vtidtn2509usermng.execption.ApplicationErrors;
-import vtidtn2509usermng.execption.ApplicationException;
 import vtidtn2509usermng.repository.DepartmentRepository;
 import vtidtn2509usermng.service.IDepartmentService;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,18 @@ public class DepartmentServiceImpl implements IDepartmentService {
     @Override
     public List<Departments> getAll() {
         return departmentRepository.findAll();
+    }
+
+    @Override
+    public List<Departments> search(String name, LocalDate createdFrom, LocalDate createdTo) {
+        if (createdFrom != null && createdTo != null && createdFrom.isAfter(createdTo)) {
+            throw ApplicationErrors.DEPARTMENTS_INVALID_DATE_RANGE;
+        }
+        String nameFilter = (name == null || name.isBlank()) ? null : name.trim();
+        ZoneId zone = ZoneId.systemDefault();
+        Date from = createdFrom == null ? null : Date.from(createdFrom.atStartOfDay(zone).toInstant());
+        Date toExclusive = createdTo == null ? null : Date.from(createdTo.plusDays(1).atStartOfDay(zone).toInstant());
+        return departmentRepository.search(nameFilter, from, toExclusive);
     }
 
     @Override

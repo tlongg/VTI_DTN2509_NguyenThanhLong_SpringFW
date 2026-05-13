@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vtidtn2509usermng.common.BaseResponse;
 import vtidtn2509usermng.dto.request.UserCreateRequest;
+import vtidtn2509usermng.dto.request.UserFilter;
 import vtidtn2509usermng.dto.request.UserUpdateRequest;
 import vtidtn2509usermng.entity.Users;
 import vtidtn2509usermng.service.impl.UserServiceImpl;
@@ -33,9 +34,23 @@ public class UserController {
                 new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsers(username, name, role), "Search users successfully!"));
     }
 
+    @GetMapping("/search-v1")
+    public BaseResponse<List<Users>> searchUsers(UserFilter  userFilter) {
+        return new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsersV1(userFilter), "Search user successfully!");
+    }
+
+
+    @GetMapping("/by-department")
+    public ResponseEntity<BaseResponse<List<Users>>> getUsersByDepartmentName(
+            @RequestParam("name") String departmentName) {
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(),
+                userService.findUsersByDepartmentName(departmentName),
+                "Get users by department name successfully!"));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BaseResponse<Users>> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(),userService.getById(id),  "Get User successfully!"));
+        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), userService.getById(id), "Get User successfully!"));
     }
 
     @PostMapping
