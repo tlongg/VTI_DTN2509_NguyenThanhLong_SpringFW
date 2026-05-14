@@ -2,6 +2,8 @@ package vtidtn2509usermng.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,6 +11,7 @@ import vtidtn2509usermng.common.BaseResponse;
 import vtidtn2509usermng.dto.request.UserCreateRequest;
 import vtidtn2509usermng.dto.request.UserFilter;
 import vtidtn2509usermng.dto.request.UserUpdateRequest;
+import vtidtn2509usermng.dto.response.UserResponse;
 import vtidtn2509usermng.entity.Users;
 import vtidtn2509usermng.service.impl.UserServiceImpl;
 
@@ -21,24 +24,20 @@ public class UserController {
     private UserServiceImpl userService;
 
     @GetMapping
-    public ResponseEntity<BaseResponse<List<Users>>> getaLL() {
-        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), userService.getAll(), "Get All Users successfully!"));
+    public ResponseEntity<BaseResponse<List<Users>>> getaLL(Pageable pageable) {
+        Page<Users> userPage = userService.getAll(pageable);
+        return ResponseEntity.ok(BaseResponse.toPage(HttpStatus.OK.value(),"Get All Users successfully!",userPage));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<BaseResponse<List<Users>>> searchUsers(
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String role) {
-        return ResponseEntity.ok(
-                new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsers(username, name, role), "Search users successfully!"));
+    public BaseResponse<List<UserResponse>> searchUsers(UserFilter  userFilter) {
+        return new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsers(userFilter), "Search user successfully!");
     }
 
-    @GetMapping("/search-v1")
-    public BaseResponse<List<Users>> searchUsers(UserFilter  userFilter) {
-        return new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsersV1(userFilter), "Search user successfully!");
+    @GetMapping("/search-by-name")
+    public BaseResponse<List<Users>> searchUsers(String name) {
+        return new BaseResponse<>(HttpStatus.OK.value(), userService.searchUsersByName(name), "Search user successfully!");
     }
-
 
     @GetMapping("/by-department")
     public ResponseEntity<BaseResponse<List<Users>>> getUsersByDepartmentName(
@@ -60,8 +59,9 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BaseResponse<Users>> updateUser(@PathVariable Integer id, @RequestBody UserUpdateRequest userUpdateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(HttpStatus.OK.value(), userService.update(id, userUpdateRequest),
+    public ResponseEntity<BaseResponse<Users>> updateUserV1(@PathVariable Integer id, @RequestBody UserUpdateRequest userUpdateRequest) {
+        userService.update(id, userUpdateRequest);
+        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(HttpStatus.OK.value(), userService.getById(id),
                 "Update User successfully!"));
     }
 
