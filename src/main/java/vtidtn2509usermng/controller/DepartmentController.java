@@ -1,60 +1,64 @@
 package vtidtn2509usermng.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vtidtn2509usermng.common.BaseResponse;
 import vtidtn2509usermng.dto.request.DepartmentCreateRequest;
 import vtidtn2509usermng.dto.request.DepartmentUpdateRequest;
-import vtidtn2509usermng.entity.Departments;
-import vtidtn2509usermng.service.impl.DepartmentServiceImpl;
+import vtidtn2509usermng.dto.response.DepartmentResponse;
+import vtidtn2509usermng.service.IDepartmentService;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping(value = "/v1/departments")
+@RequiredArgsConstructor
 public class DepartmentController {
-    @Autowired
-    private DepartmentServiceImpl departmentService;
+    private final IDepartmentService departmentService;
 
     @GetMapping
-    public ResponseEntity<BaseResponse<List<Departments>>> getDepartment() {
-        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), departmentService.getAll(), "Get All Departments successfully!"));
+    public BaseResponse<List<DepartmentResponse>> getAll(Pageable pageable) {
+        Page<DepartmentResponse> departmentPage = departmentService.getAll(pageable);
+        return BaseResponse.toPage(HttpStatus.OK.value(), "Get All Departments successfully!", departmentPage);
     }
 
     @GetMapping("/search")
-    public ResponseEntity<BaseResponse<List<Departments>>> searchDepartments(
+    public BaseResponse<List<DepartmentResponse>> searchDepartments(
             @RequestParam(required = false) String name,
             @RequestParam(value = "created_from", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdFrom,
             @RequestParam(value = "created_to", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdTo) {
-        List<Departments> data = departmentService.search(name, createdFrom, createdTo);
-        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), data, "Search departments successfully!"));
+        return new BaseResponse<>(HttpStatus.OK.value(), departmentService.search(name, createdFrom, createdTo),
+                "Search departments successfully!");
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BaseResponse<Departments>> getDepartmentById(@PathVariable Integer id) {
-        return ResponseEntity.ok(new BaseResponse<>(HttpStatus.OK.value(), departmentService.getById(id), "Get Department successfully!"));
+    public BaseResponse<DepartmentResponse> getById(@PathVariable Integer id) {
+        return new BaseResponse<>(HttpStatus.OK.value(), departmentService.getById(id), "Get Department successfully!");
     }
 
     @PostMapping
-    public ResponseEntity<BaseResponse<Departments>> addDepartment(@RequestBody DepartmentCreateRequest department) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(new BaseResponse<>(HttpStatus.CREATED.value(), departmentService.create(department), "Create Department successfully!"));
+    @ResponseStatus(HttpStatus.CREATED)
+    public BaseResponse<DepartmentResponse> createDepartment(@RequestBody @Valid DepartmentCreateRequest department) {
+        return new BaseResponse<>(HttpStatus.CREATED.value(), departmentService.create(department), "Create Department successfully!");
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BaseResponse<Departments>> updateDepartment(@PathVariable Integer id, @RequestBody DepartmentUpdateRequest departmentUpdateRequest) {
-        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(HttpStatus.OK.value(), departmentService.update(id, departmentUpdateRequest),
-                "Update Department successfully!"));
+    public BaseResponse<DepartmentResponse> updateDepartment(@PathVariable Integer id, @RequestBody DepartmentUpdateRequest departmentUpdateRequest) {
+        departmentService.update(id, departmentUpdateRequest);
+        return new BaseResponse<>(HttpStatus.OK.value(), departmentService.getById(id), "Update Department successfully!");
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<BaseResponse<Void>> deleteDepartment(@PathVariable Integer id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDepartment(@PathVariable Integer id) {
         departmentService.delete(id);
-        return ResponseEntity.noContent().build();
     }
 }

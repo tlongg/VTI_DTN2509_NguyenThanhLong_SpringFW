@@ -1,11 +1,16 @@
 package vtidtn2509usermng.service.impl;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vtidtn2509usermng.dto.request.DepartmentCreateRequest;
 import vtidtn2509usermng.dto.request.DepartmentUpdateRequest;
+import vtidtn2509usermng.dto.response.DepartmentResponse;
 import vtidtn2509usermng.entity.Departments;
 import vtidtn2509usermng.execption.ApplicationErrors;
+import vtidtn2509usermng.mapper.DepartmentMapper;
 import vtidtn2509usermng.repository.DepartmentRepository;
 import vtidtn2509usermng.service.IDepartmentService;
 
@@ -16,18 +21,22 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class DepartmentServiceImpl implements IDepartmentService {
 
-    @Autowired
-    private DepartmentRepository departmentRepository;
+    private final DepartmentRepository departmentRepository;
+    private final DepartmentMapper departmentMapper;
 
     @Override
-    public List<Departments> getAll() {
-        return departmentRepository.findAll();
+    @Transactional(readOnly = true)
+    public Page<DepartmentResponse> getAll(Pageable pageable) {
+        return departmentRepository.findAll(pageable)
+                .map(departmentMapper::toDepartmentResponse);
     }
 
     @Override
-    public List<Departments> search(String name, LocalDate createdFrom, LocalDate createdTo) {
+    @Transactional(readOnly = true)
+    public List<DepartmentResponse> search(String name, LocalDate createdFrom, LocalDate createdTo) {
         if (createdFrom != null && createdTo != null && createdFrom.isAfter(createdTo)) {
             throw ApplicationErrors.DEPARTMENTS_INVALID_DATE_RANGE;
         }
@@ -35,43 +44,46 @@ public class DepartmentServiceImpl implements IDepartmentService {
         ZoneId zone = ZoneId.systemDefault();
         Date from = createdFrom == null ? null : Date.from(createdFrom.atStartOfDay(zone).toInstant());
         Date toExclusive = createdTo == null ? null : Date.from(createdTo.plusDays(1).atStartOfDay(zone).toInstant());
-        return departmentRepository.search(nameFilter, from, toExclusive);
+        return departmentMapper.toDepartmentResponseList(departmentRepository.search(nameFilter, from, toExclusive));
     }
 
     @Override
-    public Departments getById(Integer id) {
+    @Transactional(readOnly = true)
+    public DepartmentResponse getById(Integer id) {
         Optional<Departments> department = departmentRepository.findById(id);
-        if(department.isEmpty()){
+        if (department.isEmpty()) {
             throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
         }
-        return department.get();
+        return departmentMapper.toDepartmentResponse(department.get());
     }
 
     @Override
-    public Departments create(DepartmentCreateRequest departmentCreateRequest) {
-        Departments department = new Departments();
-        department.setName(departmentCreateRequest.getName());
+    @Transactional
+    public DepartmentResponse create(DepartmentCreateRequest departmentCreateRequest) {
+        Departments department = departmentMapper.toEntity(departmentCreateRequest);
         department.setCreatedDate(new Date());
-        return departmentRepository.save(department);
+        return departmentMapper.toDepartmentResponse(departmentRepository.save(department));
     }
 
     @Override
-    public Departments update(Integer id, DepartmentUpdateRequest departmentUpdateRequest) {
+    @Transactional
+    public void update(Integer id, DepartmentUpdateRequest departmentUpdateRequest) {
         Optional<Departments> existedDepartment = departmentRepository.findById(id);
-        if(existedDepartment.isEmpty()){
+        if (existedDepartment.isEmpty()) {
             throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
         }
 
         Departments department = existedDepartment.get();
         department.setName(departmentUpdateRequest.getName());
         department.setCreatedDate(departmentUpdateRequest.getCreateDate());
-        return departmentRepository.save(department);
+        departmentRepository.save(department);
     }
 
     @Override
+    @Transactional
     public void delete(Integer id) {
         Optional<Departments> department = departmentRepository.findById(id);
-        if(department.isEmpty()){
+        if (department.isEmpty()) {
             throw ApplicationErrors.DEPARTMENTS_DEPARTMENT_NOT_FOUND;
         }
         departmentRepository.deleteById(id);

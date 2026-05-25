@@ -1,10 +1,11 @@
 package vtidtn2509usermng.service.impl;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vtidtn2509usermng.Specification.UserSpecification;
 import vtidtn2509usermng.dto.request.UserCreateRequest;
 import vtidtn2509usermng.dto.request.UserFilter;
@@ -23,30 +24,28 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements IUserService {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private DepartmentRepository departmentRepository;
-
-    @Autowired
-    private UserMapper userMapper;
+    private final UserRepository userRepository;
+    private final DepartmentRepository departmentRepository;
+    private final UserMapper userMapper;
 
     @Override
-    public Page<Users> getAll(Pageable pageable) {
-        return userRepository.findAll(pageable);
+    @Transactional(readOnly = true)
+    public Page<UserResponse> getAll(Pageable pageable) {
+        return userRepository.findAll(pageable).map(userMapper::toUserResponse);
     }
 
     @Override
-    public Users create(UserCreateRequest user) {
+    @Transactional
+    public UserResponse create(UserCreateRequest user) {
         Users existedUserByUserName = userRepository.findByUsername(user.getUsername());
         if (existedUserByUserName != null) {
             throw ApplicationErrors.USER_USERNAME_EXISTS;
         }
 
-        if(user.getPassword() == null || user.getPassword().length() < 6) {
+        if (user.getPassword() == null || user.getPassword().length() < 6) {
             throw ApplicationErrors.USER_PASSWORD_NOT_EMPTY;
         }
 
@@ -57,17 +56,18 @@ public class UserServiceImpl implements IUserService {
             }
         }
 
-        Users newUser = userMapper.fromUserResponse(user);
-
-        return userRepository.save(newUser);
+        Users newUser = userMapper.toEntity(user);
+        return userMapper.toUserResponse(userRepository.save(newUser));
     }
 
     @Override
+    @Transactional
     public void update(Integer id, UserUpdateRequest userUpdateRequest) {
         userRepository.updateFirstNameAndLastNameHQL(id, userUpdateRequest.getFirstName(), userUpdateRequest.getLastName());
     }
 
     @Override
+    @Transactional
     public void delete(Integer id) {
         Optional<Users> user = userRepository.findById(id);
         if (user.isEmpty()) {
@@ -77,15 +77,17 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
-    public Users getById(Integer id) {
+    @Transactional(readOnly = true)
+    public UserResponse getById(Integer id) {
         Optional<Users> user = userRepository.findById(id);
         if (user.isEmpty()) {
             throw ApplicationErrors.USERS_USER_NOT_FOUND;
         }
-        return user.get();
+        return userMapper.toUserResponse(user.get());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<UserResponse> searchUsers(UserFilter userFilter) {
         String username = userFilter.getUsername();
         String firstName = userFilter.getFirstName();
@@ -114,15 +116,19 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
-    public List<Users> searchUsersByName(String name) {
-        return userRepository.findByFirstNameAndLastNameHQL("%" + name + "%", "%" + name + "%");
+    @Transactional(readOnly = true)
+    public List<UserResponse> searchUsersByName(String name) {
+        return userMapper.toUserResponseList(
+                userRepository.findByFirstNameAndLastNameHQL("%" + name + "%", "%" + name + "%"));
     }
 
     @Override
-    public List<Users> findUsersByDepartmentName(String departmentName) {
+    @Transactional(readOnly = true)
+    public List<UserResponse> findUsersByDepartmentName(String departmentName) {
         if (departmentName == null || departmentName.isBlank()) {
             return Collections.emptyList();
         }
-        return userRepository.findByDepartmentNameContaining(departmentName.trim());
+        return userMapper.toUserResponseList(
+                userRepository.findByDepartmentNameContaining(departmentName.trim()));
     }
 }

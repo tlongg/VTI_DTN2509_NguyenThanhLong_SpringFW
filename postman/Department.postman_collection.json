@@ -1,0 +1,142 @@
+{
+  "info": {
+    "_postman_id": "a3f8c2d1-7b4e-4f91-9d2a-department-api",
+    "name": "VTI DTN2509 - Department API",
+    "description": "Department endpoints for vti-dtn2509-user-mng (mirrors User collection structure).\n\nImport into the same workspace as the User folder: https://www.postman.com/longng1/workspace/longnt148-apitraining",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "departmentId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get All Departments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/departments?page=0&size=10&sort=id,asc",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "departments"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "10" },
+            { "key": "sort", "value": "id,asc" }
+          ]
+        },
+        "description": "Paginated list. Response includes metadata (page, size, totalPages)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Department By Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/departments/{{departmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "departments", "{{departmentId}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Departments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/departments/search?name=&created_from=&created_to=",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "departments", "search"],
+          "query": [
+            {
+              "key": "name",
+              "value": "",
+              "description": "Optional. Partial match on department name."
+            },
+            {
+              "key": "created_from",
+              "value": "",
+              "description": "Optional. ISO date yyyy-MM-dd"
+            },
+            {
+              "key": "created_to",
+              "value": "",
+              "description": "Optional. ISO date yyyy-MM-dd"
+            }
+          ]
+        },
+        "description": "Example: ?name=eng&created_from=2024-01-01&created_to=2024-12-31"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Engineering\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/departments",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "departments"]
+        },
+        "description": "createDate must be null on create (server sets createdDate)."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Department",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Engineering Updated\",\n  \"createDate\": \"2024-06-15T00:00:00.000Z\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/departments/{{departmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "departments", "{{departmentId}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Department",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/departments/{{departmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "departments", "{{departmentId}}"]
+        },
+        "description": "Returns 204 No Content on success."
+      },
+      "response": []
+    }
+  ]
+}

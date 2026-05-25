@@ -13,7 +13,7 @@ import java.util.List;
 public interface UserRepository extends JpaRepository<Users, Integer>, JpaSpecificationExecutor<Users> {
     Users findByUsername(String username);
 
-    @Query("SELECT u FROM Users u, Departments d WHERE u.departmentId = d.id AND "
+    @Query("SELECT u FROM Users u JOIN u.department d WHERE "
             + "LOWER(d.name) LIKE LOWER(CONCAT('%', :departmentName, '%'))")
     List<Users> findByDepartmentNameContaining(@Param("departmentName") String departmentName);
 

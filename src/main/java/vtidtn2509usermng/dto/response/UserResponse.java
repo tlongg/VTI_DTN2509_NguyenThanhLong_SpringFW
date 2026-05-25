@@ -15,4 +15,5 @@ public class UserResponse {
     private String lastName;
     private String role;
     private Integer departmentId;
+    private String departmentName;
 }
